@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#183d36">
+    <title>Ficha Detetive</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">5 Estrelas</p>
+        <h1>Detetive</h1>
+      </div>
+      <button class="reset-button" id="resetButton" type="button">Limpar</button>
+    </header>
+
+    <main class="sheet" aria-label="Ficha de investigação do jogo Detetive">
+      <section class="legend" aria-label="Legenda">
+        <span><b>1 toque</b> elimina</span>
+        <span><b>2 toques</b> suspeita</span>
+        <span><b>3 toques</b> confirma</span>
+      </section>
+
+      <div class="player-row" aria-label="Jogadores">
+        <span></span>
+        <span>Eu</span>
+        <span>J2</span>
+        <span>J3</span>
+        <span>J4</span>
+      </div>
+
+      <section class="category" data-category="suspects">
+        <h2>Suspeitos</h2>
+        <div class="rows" id="suspectsRows"></div>
+      </section>
+
+      <section class="category" data-category="weapons">
+        <h2>Armas</h2>
+        <div class="rows" id="weaponsRows"></div>
+      </section>
+
+      <section class="category" data-category="places">
+        <h2>Locais</h2>
+        <div class="rows" id="placesRows"></div>
+      </section>
+
+      <section class="notes-block">
+        <label for="notes">Anotações</label>
+        <textarea id="notes" rows="5" placeholder="Palpites, cartas vistas, rodadas..."></textarea>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
