@@ -1,57 +1,26 @@
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#183d36">
-    <title>Ficha Detetive</title>
-    <link rel="stylesheet" href="./styles.css">
-  </head>
-  <body>
-    <header class="app-header">
-      <div>
-        <p class="eyebrow">5 Estrelas</p>
-        <h1>Detetive</h1>
-      </div>
-      <button class="reset-button" id="resetButton" type="button">Limpar</button>
-    </header>
-
-    <main class="sheet" aria-label="Ficha de investigação do jogo Detetive">
-      <section class="legend" aria-label="Legenda">
-        <span><b>1 toque</b> elimina</span>
-        <span><b>2 toques</b> suspeita</span>
-        <span><b>3 toques</b> confirma</span>
-      </section>
-
-      <div class="player-row" aria-label="Jogadores">
-        <span></span>
-        <span>Eu</span>
-        <span>J2</span>
-        <span>J3</span>
-        <span>J4</span>
-      </div>
-
-      <section class="category" data-category="suspects">
-        <h2>Suspeitos</h2>
-        <div class="rows" id="suspectsRows"></div>
-      </section>
-
-      <section class="category" data-category="weapons">
-        <h2>Armas</h2>
-        <div class="rows" id="weaponsRows"></div>
-      </section>
-
-      <section class="category" data-category="places">
-        <h2>Locais</h2>
-        <div class="rows" id="placesRows"></div>
-      </section>
-
-      <section class="notes-block">
-        <label for="notes">Anotações</label>
-        <textarea id="notes" rows="5" placeholder="Palpites, cartas vistas, rodadas..."></textarea>
-      </section>
-    </main>
-
-    <script src="./script.js"></script>
-  </body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102522"><title>Central de Jogos</title><link rel="stylesheet" href="styles.css"><style>
+body .card{width:min(98%,650px);padding:4px 0}
+body .card>#status{min-height:32px;margin:0;padding:4px}
+body .sheet{padding:5px}
+body .sheet header b{padding:2px;font-size:1.4rem}
+body .number{font-size:clamp(1.6rem,8vw,3rem)}
+body .number:disabled{opacity:1}
+body .cardbuttons{grid-template-columns:1fr 1fr}
+dialog{width:min(90%,540px);border:1px solid #52766d;border-radius:16px;background:#162d2a}
+dialog::backdrop{background:#0009}
+dialog form{margin-bottom:12px}
+dialog textarea{display:block;width:100%;font-size:1.4rem}
+dialog output{white-space:pre-line;line-height:1.7}
+.history{flex-direction:row-reverse;justify-content:flex-end}
+@media(min-width:720px) and (orientation:landscape){
+body .draw{grid-template-columns:34% 1fr;padding:8px 0;gap:12px}
+body .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body .controls>article{grid-column:2;grid-row:1/6;margin:0;padding:8px}
+body .controls>div,body .controls>button{grid-column:1}
+body .controls>div:first-child{grid-template-columns:1fr}
+body .board>div{gap:2px}
+body .board span{aspect-ratio:auto;height:calc((100dvh - 155px)/15);border-radius:6px;font-size:clamp(14px,2.6vh,32px)}
+body .focus>div{width:min(95%,42vh);font-size:16vh}
+body .tools{margin:0}
+}
+</style></head><body><div id="app"></div><noscript>Ative o JavaScript para jogar.</noscript><script src="script.js"></script></body></html>

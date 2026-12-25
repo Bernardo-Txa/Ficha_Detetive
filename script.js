@@ -1,141 +1,53 @@
-const STORAGE_KEY = "ficha-detetive-v1";
-
-const sections = {
-  suspects: [
-    ["Sargento - Bigode", "Cor do peão - Amarelo"],
-    ["Florista - Dona Branca", "Cor do peão - Branco"],
-    ["Chef de cozinha Tony Gourmet", "Cor do peão - Marrom"],
-    ["Mordomo - James", "Cor do peão - Azul"],
-    ["Médica - Dona Violeta", "Cor do peão - Rosa"],
-    ["Dançarina - Srta. Rosa", "Cor do peão - Vermelho"],
-    ["Coveiro - Sérgio Soturno", "Cor do peão - Preto"],
-    ["Advogado - Sr. Marinho", "Cor do peão - Verde"]
-  ],
-  weapons: [
-    ["Espingarda", ""],
-    ["Pá", ""],
-    ["Pé-de-cabra", ""],
-    ["Tesoura", ""],
-    ["Arma química", ""],
-    ["Veneno", ""],
-    ["Soco inglês", ""],
-    ["Faca", ""]
-  ],
-  places: [
-    ["Prefeitura", ""],
-    ["Restaurante", ""],
-    ["Floricultura", ""],
-    ["Boate", ""],
-    ["Hospital", ""],
-    ["Mansão", ""],
-    ["Cemitério", ""],
-    ["Praça", ""],
-    ["Hotel", ""],
-    ["Banco", ""],
-    ["Estação de trem", ""]
-  ]
-};
-
-const states = ["", "no", "maybe", "yes"];
-const storage = loadState();
-const notes = document.querySelector("#notes");
-
-renderSection("suspects", document.querySelector("#suspectsRows"));
-renderSection("weapons", document.querySelector("#weaponsRows"));
-renderSection("places", document.querySelector("#placesRows"));
-
-notes.value = storage.notes || "";
-notes.addEventListener("input", () => {
-  storage.notes = notes.value;
-  saveState();
-});
-
-document.querySelector("#resetButton").addEventListener("click", () => {
-  const shouldReset = window.confirm("Limpar todas as marcações e anotações?");
-
-  if (!shouldReset) {
+const K={draw:"central-draw-v1",card:"central-card-v1",det:"ficha-detetive-v1",prefs:"central-prefs-v1"};
+const D={suspects:[["Sargento - Bigode","Cor do peão - Amarelo"],["Florista - Dona Branca","Cor do peão - Branco"],["Chef de cozinha Tony Gourmet","Cor do peão - Marrom"],["Mordomo - James","Cor do peão - Azul"],["Médica - Dona Violeta","Cor do peão - Rosa"],["Dançarina - Srta. Rosa","Cor do peão - Vermelho"],["Coveiro - Sérgio Soturno","Cor do peão - Preto"],["Advogado - Sr. Marinho","Cor do peão - Verde"]],weapons:["Espingarda","Pá","Pé-de-cabra","Tesoura","Arma química","Veneno","Soco inglês","Faca"].map(x=>[x,""]),places:["Prefeitura","Restaurante","Floricultura","Boate","Hospital","Mansão","Cemitério","Praça","Hotel","Banco","Estação de trem"].map(x=>[x,""])};
+const app=document.querySelector("#app");let cleanup=()=>{};addEventListener("hashchange",route);route();
+function route(){cleanup();cleanup=()=>{};let r=location.hash.slice(1)||"/";scrollTo(0,0);if(r==="/bingo")return bingo();if(r==="/bingo/draw")return draw();if(r==="/bingo/card")return card();if(r==="/detetive")return detective();home()}
+const head=(t,b="/")=>`<header class="top"><a href="#${b}" aria-label="Voltar">←</a><div><small>Central de Jogos</small><h1>${t}</h1></div><a href="#/" aria-label="Início">⌂</a></header>`;
+function home(){document.title="Central de Jogos";app.innerHTML=`<main class="home"><section class="hero"><small>Diversão em qualquer tela</small><h1>Central de <em>Jogos</em></h1><p>Escolha um jogo e comece agora. Tudo funciona neste dispositivo, sem cadastro.</p></section><section class="games"><a class="game green" href="#/bingo"><i>75</i><div><small>Clássico</small><h2>Bingo</h2><p>Sorteador e cartela digital</p></div><b>Jogar →</b></a><a class="game brown" href="#/detetive"><i>?</i><div><small>Investigação</small><h2>Detetive</h2><p>Ficha de pistas e anotações</p></div><b>Investigar →</b></a></section><p class="privacy">Seus jogos ficam salvos somente neste navegador.</p></main>`}
+function bingo(){document.title="Bingo | Central de Jogos";app.innerHTML=head("Bingo")+`<main class="page choose"><div class="letters">${[..."BINGO"].map(x=>`<b>${x}</b>`).join("")}</div><h2>Como você vai jogar?</h2><section class="games"><a class="option" href="#/bingo/draw"><i>🎙</i><h2>Sortear pedras</h2><p>Conduza a partida, anuncie e acompanhe os números.</p><b>Abrir sorteador →</b></a><a class="option" href="#/bingo/card"><i>▦</i><h2>Minha cartela</h2><p>Gere sua cartela e marque os números anunciados.</p><b>Abrir cartela →</b></a></section><p class="privacy">As áreas são independentes. Marque a cartela manualmente.</p></main>`}
+function draw(){document.title="Sorteador | Central de Jogos";let s=load(K.draw,{drawn:[]}),p=load(K.prefs,{voice:true});app.innerHTML=head("Sorteador","/bingo")+`<main class="page draw"><section class="focus"><p>Última pedra</p><div id="last">—</div><h2 id="label">Pronto para começar</h2><span><strong id="count">0</strong> sorteadas • <strong id="remain">75</strong> restantes</span></section><section class="controls"><div><button class="primary" id="next">Sortear próxima</button><button id="repeat">↻ Repetir anúncio</button></div><div class="tools"><label><input id="voice" type="checkbox"> Anunciar por voz</label><button id="full">⛶ Tela cheia</button><button id="new">Nova partida</button></div><article><header><h2>Painel de pedras</h2><span id="progress"></span></header><div class="board" id="board"></div></article><article><header><h2>Histórico</h2><span>mais recente primeiro</span></header><div class="history" id="history"></div></article></section></main>`;
+const panel = document.querySelector(".controls article");
+const historyPanel = panel.nextElementSibling;
+const dialog = document.createElement("dialog");
+dialog.innerHTML = '<form method="dialog"><button>Fechar</button></form><section><label>Números separados por espaço ou vírgula<textarea rows="3"></textarea></label><output></output></section>';
+panel.before(dialog);
+dialog.append(historyPanel);
+historyPanel.querySelector("header span").textContent = "mais recente primeiro";
+const input = dialog.querySelector("textarea");
+const output = dialog.querySelector("output");
+input.oninput = () => {
+  const values = input.value.split(/[\s,;]+/).filter(Boolean);
+  if (!values.length || values.some(n => !/^\d+$/.test(n) || +n < 1 || +n > 75)){
+    output.textContent = values.length ? "Use números de 1 a 75." : "";
     return;
   }
-
-  localStorage.removeItem(STORAGE_KEY);
-  window.location.reload();
-});
-
-function renderSection(sectionId, target) {
-  sections[sectionId].forEach(([title, subtitle], rowIndex) => {
-    const row = document.createElement("div");
-    row.className = "row";
-
-    const label = document.createElement("div");
-    label.className = "item-label";
-
-    const titleEl = document.createElement("span");
-    titleEl.className = "item-title";
-    titleEl.textContent = title;
-    label.appendChild(titleEl);
-
-    if (subtitle) {
-      const subtitleEl = document.createElement("span");
-      subtitleEl.className = "item-subtitle";
-      subtitleEl.textContent = subtitle;
-      label.appendChild(subtitleEl);
-    }
-
-    row.appendChild(label);
-
-    for (let playerIndex = 0; playerIndex < 4; playerIndex += 1) {
-      const cell = document.createElement("button");
-      const key = getCellKey(sectionId, rowIndex, playerIndex);
-      const state = storage.cells[key] || "";
-
-      cell.className = "cell";
-      cell.type = "button";
-      cell.dataset.state = state;
-      cell.setAttribute("aria-label", `${title}, coluna ${playerIndex + 1}`);
-      cell.addEventListener("click", () => cycleCell(cell, key));
-      row.appendChild(cell);
-    }
-
-    target.appendChild(row);
-  });
+  const numbers = [...new Set(values.map(Number))];
+  const hits = numbers.filter(n => s.drawn.includes(n));
+  const misses = numbers.filter(n => !s.drawn.includes(n));
+  output.textContent = [
+    misses.length ? "Nem todos foram sorteados" : "Todos foram sorteados",
+    "✓ Sorteados: " + (hits.join(", ") || "—"),
+    "✕ Ainda não sorteados: " + (misses.join(", ") || "—")
+  ].join("\n");
+};
+for (const title of ["Conferir bingo","Histórico"]){
+  const button = document.createElement("button");
+  button.textContent = title;
+  panel.before(button);
+  button.onclick = () => {
+    historyPanel.hidden = title !== "Histórico";
+    input.closest("section").hidden = !historyPanel.hidden;
+    input.oninput();
+    dialog.showModal();
+  };
 }
-
-function cycleCell(cell, key) {
-  const currentIndex = states.indexOf(cell.dataset.state);
-  const nextState = states[(currentIndex + 1) % states.length];
-
-  cell.dataset.state = nextState;
-
-  if (nextState) {
-    storage.cells[key] = nextState;
-  } else {
-    delete storage.cells[key];
-  }
-
-  saveState();
-}
-
-function getCellKey(sectionId, rowIndex, playerIndex) {
-  return `${sectionId}:${rowIndex}:${playerIndex}`;
-}
-
-function loadState() {
-  try {
-    const rawState = localStorage.getItem(STORAGE_KEY);
-    const parsedState = rawState ? JSON.parse(rawState) : {};
-
-    return {
-      cells: parsedState.cells || {},
-      notes: parsedState.notes || ""
-    };
-  } catch {
-    return {
-      cells: {},
-      notes: ""
-    };
-  }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(storage));
-}
+let v=document.querySelector("#voice"),speech="speechSynthesis" in window;v.checked=speech&&p.voice;v.disabled=!speech;v.onchange=()=>{p.voice=v.checked;save(K.prefs,p)};document.querySelector("#next").onclick=()=>{let a=Array.from({length:75},(_,i)=>i+1).filter(n=>!s.drawn.includes(n));if(!a.length)return;let n=a[Math.floor(Math.random()*a.length)];s.drawn.push(n);save(K.draw,s);update();say(n)};document.querySelector("#repeat").onclick=()=>say(s.drawn.at(-1));document.querySelector("#new").onclick=()=>{if(confirm("Iniciar nova partida e apagar o histórico?")){s.drawn=[];save(K.draw,s);update()}};document.querySelector("#full").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{alert("Tela cheia indisponível.")}};update();
+function say(n){if(!n||!v.checked||!speech)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(`${letter(n)}, ${n}`);u.lang="pt-BR";u.rate=.85;speechSynthesis.speak(u)}
+function update(){let n=s.drawn.at(-1),q=x=>document.querySelector(x),nx=q("#next");q("#last").textContent=n||"—";q("#label").textContent=n?`${letter(n)} ${n}`:"Pronto para começar";q("#count").textContent=s.drawn.length;q("#remain").textContent=75-s.drawn.length;q("#progress").textContent=`${s.drawn.length} de 75`;nx.disabled=s.drawn.length===75;nx.textContent=nx.disabled?"Todas as pedras sorteadas":"Sortear próxima";q("#repeat").disabled=!n;q("#board").innerHTML=[..."BINGO"].map((l,c)=>`<div><b>${l}</b>${Array.from({length:15},(_,r)=>c*15+r+1).map(x=>`<span class="${s.drawn.includes(x)?"hit":""}">${x}</span>`).join("")}</div>`).join("");q("#history").innerHTML=s.drawn.length?[...s.drawn].reverse().map((x,i)=>`<span class="${i?"":"latest"}"><small>${letter(x)}</small>${x}</span>`).join(""):`<p>Nenhuma pedra sorteada.</p>`}}
+function card(){document.title="Minha Cartela | Central de Jogos";let s=load(K.card,null);if(!valid(s))s={numbers:generateCard(),marked:[12]};save(K.card,s);app.innerHTML=head("Minha cartela","/bingo")+`<main class="page card"><div id="status">Toque nos números para marcar</div><section class="sheet"><header>${[..."BINGO"].map(x=>`<b>${x}</b>`).join("")}</header><div id="grid"></div></section><div class="cardbuttons"><button class="primary" id="clear">Limpar marcações</button><button id="newcard">Gerar nova cartela</button></div><p class="privacy">O espaço central é livre. Combinações usam apenas suas marcações.</p></main>`;const grid=document.getElementById("grid"),status=document.getElementById("status");document.getElementById("clear").onclick=()=>{s.marked=[12];save(K.card,s);update()};document.getElementById("newcard").onclick=()=>{if(confirm("Gerar nova cartela e apagar as marcações?")){s={numbers:generateCard(),marked:[12]};save(K.card,s);update()}};update();function update(){let wins=getWins(s.marked),wi=new Set(wins.flatMap(x=>x.indexes));grid.innerHTML=s.numbers.map((n,i)=>`<button data-i="${i}" class="number ${s.marked.includes(i)?"marked":""} ${wi.has(i)?"winner":""}" ${i===12?"disabled":""}>${i===12?"★<small>LIVRE</small>":n}</button>`).join("");grid.querySelectorAll("button:not(:disabled)").forEach(b=>b.onclick=()=>{let i=+b.dataset.i;s.marked=s.marked.includes(i)?s.marked.filter(x=>x!==i):[...s.marked,i];save(K.card,s);update()});status.className=wins.length?"win":"";status.innerHTML=wins.length?`<b>🎉 Possível bingo!</b><small>${wins.map(x=>x.name).join(" • ")}</small>`:`${s.marked.length-1?s.marked.length-1+" número(s) marcado(s)":"Toque nos números para marcar"}`}}
+function generateCard(random=Math.random){let cols=Array.from({length:5},(_,c)=>shuffle(Array.from({length:15},(_,i)=>c*15+i+1),random).slice(0,5));return Array.from({length:25},(_,i)=>i===12?null:cols[i%5][Math.floor(i/5)])}
+function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function valid(s){if(!s||!Array.isArray(s.numbers)||s.numbers.length!==25||!Array.isArray(s.marked)||s.numbers[12]!==null)return false;let a=s.numbers.filter(Boolean);return a.length===24&&new Set(a).size===24&&s.numbers.every((n,i)=>i===12||n>=(i%5)*15+1&&n<=(i%5+1)*15)}
+function getWins(marked){let p=[];for(let r=0;r<5;r++)p.push({name:`Linha ${r+1}`,indexes:Array.from({length:5},(_,c)=>r*5+c)});for(let c=0;c<5;c++)p.push({name:`Coluna ${"BINGO"[c]}`,indexes:Array.from({length:5},(_,r)=>r*5+c)});p.push({name:"Diagonal",indexes:[0,6,12,18,24]},{name:"Diagonal",indexes:[4,8,12,16,20]});let w=p.filter(x=>x.indexes.every(i=>marked.includes(i)));if(marked.length===25)w.unshift({name:"Cartela cheia",indexes:[...Array(25).keys()]});return w}
+function detective(){document.title="Detetive | Central de Jogos";let states=["","no","maybe","yes"],s=load(K.det,{cells:{},notes:""});app.innerHTML=head("Detetive")+`<main class="detective"><div class="legend"><span><b>1 toque</b> elimina</span><span><b>2 toques</b> suspeita</span><span><b>3 toques</b> confirma</span></div><div class="players"><span></span><span>Eu</span><span>J2</span><span>J3</span><span>J4</span></div>${Object.entries(D).map(([id,a])=>`<section class="category"><h2>${{suspects:"Suspeitos",weapons:"Armas",places:"Locais"}[id]}</h2>${a.map(([t,sub],r)=>`<div class="drow"><div><b>${t}</b>${sub?`<small>${sub}</small>`:""}</div>${Array.from({length:4},(_,p)=>{let k=`${id}:${r}:${p}`;return`<button class="cell" data-k="${k}" data-state="${s.cells[k]||""}"></button>`}).join("")}</div>`).join("")}</section>`).join("")}<section class="notes"><label>Anotações<textarea id="notes" rows="5" placeholder="Palpites, cartas vistas, rodadas..."></textarea></label></section><button class="danger" id="reset">Limpar ficha</button></main>`;notes.value=s.notes||"";notes.oninput=()=>{s.notes=notes.value;save(K.det,s)};document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{let n=states[(states.indexOf(c.dataset.state)+1)%4];c.dataset.state=n;n?s.cells[c.dataset.k]=n:delete s.cells[c.dataset.k];save(K.det,s)});reset.onclick=()=>{if(confirm("Limpar marcações e anotações?")){localStorage.removeItem(K.det);route()}}}
+const letter=n=>"BINGO"[Math.floor((n-1)/15)];function load(k,f){try{let v=localStorage.getItem(k);return v?JSON.parse(v):f}catch{return f}}function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}window.CentralJogos={generateCard,getWins,valid,letter};
