@@ -5,7 +5,7 @@ Aplicação web estática com Bingo de 75 pedras e ficha digital do Detetive. Fu
 ## Recursos
 
 - Portal responsivo e rotas independentes.
-- Sorteador sem repetição, painel, histórico, voz opcional em pt-BR, tela cheia e reinício confirmado.
+- Sorteador sem repetição, painel, histórico, tela cheia e reinício confirmado.
 - Cartela válida 5 × 5, espaço livre, marcação por toque e indicação de linhas, colunas, diagonais ou cartela cheia.
 - Ficha Detetive original preservada: quatro estados, anotações e limpeza confirmada.
 - Persistência separada via `localStorage`.
