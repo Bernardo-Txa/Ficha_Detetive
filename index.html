@@ -12,18 +12,56 @@ dialog form{margin-bottom:12px}
 dialog textarea{display:block;width:100%;font-size:1.4rem}
 dialog output{white-space:pre-line;line-height:1.7}
 .history{flex-direction:row-reverse;justify-content:flex-end}
-@media(min-width:720px) and (orientation:landscape){
-body .draw{grid-template-columns:34% 1fr;padding:8px 0;gap:12px}
-body .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-body .controls>article{grid-column:2;grid-row:1/6;margin:0;padding:8px}
-body .controls>div,body .controls>button{grid-column:1}
-body .controls>div:first-child{grid-template-columns:1fr}
-body .board>div{gap:2px}
-body .board span{aspect-ratio:auto;height:calc((100dvh - 155px)/15);border-radius:6px;font-size:clamp(14px,2.6vh,32px)}
-body .focus>div{width:min(95%,42vh);font-size:16vh}
-body .tools{margin:0}
+body .draw {
+  display:block;
+  padding:12px 0;
+  max-width:1100px;
 }
-#last{align-content:center;line-height:1;font-size:min(5.5rem,12vh)}
-#last small{font-size:.42em}
-.controls>div:first-child{grid-template-columns:1fr}
-</style></head><body><div id="app"></div><noscript>Ative o JavaScript para jogar.</noscript><script src="script.js?v=2"></script></body></html>
+.draw .focus {
+  position:static;
+  padding:12px;
+  background:#193a74;
+  border-radius:20px;
+}
+.draw .focus p,.draw .focus span {color:white;margin:0}
+.draw #last {
+  width:clamp(116px,21vh,210px);
+  margin:8px auto;
+  align-content:center;
+  line-height:1;
+  font-size:clamp(46px,9vh,82px);
+}
+#last small {font-size:.42em}
+.draw .controls {
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:8px;
+  margin-top:12px;
+}
+.draw .controls>div {display:contents}
+.draw button {padding:8px;font-size:clamp(.85rem,2vw,1rem)}
+.draw .recent,.draw .controls>article {grid-column:1/-1}
+.recent {color:var(--muted);font-size:.9rem;margin-top:6px}
+#recent {display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+#recent b {text-align:center;padding:11px 0;background:#101918;color:white;border-radius:10px}
+#recent b:last-child {background:#244f99}
+.draw .controls>article {margin:4px 0;padding:14px}
+.draw .board {grid-template-columns:1fr;gap:8px}
+.draw .board>div {grid-template-columns:1.2em repeat(15,minmax(0,1fr));align-items:center;gap:4px}
+.draw .board span {
+  aspect-ratio:auto;
+  height:clamp(32px,5vh,56px);
+  border-radius:5px;
+  background:#101918;
+  color:white;
+  font-size:clamp(11px,1.8vw,21px);
+}
+.draw .board .hit {background:#28814f;color:white}
+@media(max-width:620px){
+  .draw .controls {grid-template-columns:repeat(3,1fr)}
+  #next {grid-column:1/-1}
+  .draw .controls>article {padding:8px}
+  .draw .board>div {grid-template-columns:repeat(5,1fr)}
+  .draw .board b {grid-column:1/-1;text-align:left}
+}
+</style></head><body><div id="app"></div><noscript>Ative o JavaScript para jogar.</noscript><script src="script.js?v=3"></script></body></html>
